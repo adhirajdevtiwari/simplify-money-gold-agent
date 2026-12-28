@@ -1,0 +1,31 @@
+# One command: docker compose up
+#
+# The app talks to itself at /dev/price, which stands in for a gold price
+# vendor, so the whole thing runs offline. Point PRICE_SOURCE_URL at a real
+# vendor and nothing else changes.
+services:
+  api:
+    build: .
+    image: simplify-gold:latest
+    ports:
+      - "8000:8000"
+    environment:
+      APP_TZ: Asia/Kolkata
+      DB_PATH: /data/gold.db
+      LOG_PATH: /logs/app.jsonl
+      LOG_STDOUT: "true"
+      PRICE_PROVIDER: live
+      PRICE_SOURCE_URL: http://127.0.0.1:8000/dev/price
+      PRICE_STATIC_PAISE_PER_GRAM: "1185000"
+      PRICE_CACHE_TTL_SECONDS: "60"
+      PRICE_MAX_STALENESS_SECONDS: "900"
+      SIP_RUNNER_ENABLED: "true"
+      SIP_RUNNER_INTERVAL_SECONDS: "30"
+      # Optional free LLM. Leave blank to run on the rule engine alone.
+      LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - ./data:/data
+      - ./logs:/logs
+    restart: unless-stopped
